@@ -1,22 +1,35 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
+import { cn } from "@/lib/utils";
+import { ThemeProvider } from "@/components/providers/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
+const generalSans = localFont({
+  src: [
+    { path: "../fonts/GeneralSans-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/GeneralSans-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/GeneralSans-Semibold.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/GeneralSans-Bold.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-general-sans",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: { default: "Project Name", template: "%s | Project Name" },
-  description: "Project description.",
+  title: { default: "Roelit", template: "%s | Roelit" },
+  description: "Roelit Control Center",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={jakarta.variable}>
-      <body className="font-sans antialiased">{children}</body>
+    <html lang="en" suppressHydrationWarning className={cn("font-sans", generalSans.variable)}>
+      <body className="font-sans antialiased">
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+          {children}
+          <Toaster />
+        </ThemeProvider>
+      </body>
     </html>
   );
 }
