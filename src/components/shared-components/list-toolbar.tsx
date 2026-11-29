@@ -10,13 +10,20 @@ export function TabBar<K extends string>({
   tabs,
   value,
   onChange,
+  className,
 }: {
   tabs: TabItem<K>[];
   value: K;
   onChange: (key: K) => void;
+  className?: string;
 }) {
   return (
-    <div className="border-border flex gap-5 overflow-x-auto border-b px-5 pt-4 text-[11px]">
+    <div
+      className={cn(
+        "border-border flex gap-5 overflow-x-auto border-b px-5 pt-4 text-[11px]",
+        className,
+      )}
+    >
       {tabs.map((t) => (
         <button
           key={t.key}

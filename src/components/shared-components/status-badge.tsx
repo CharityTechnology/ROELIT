@@ -5,6 +5,7 @@ const tones = {
   warning: "bg-warning/10 text-warning",
   danger: "bg-destructive/10 text-destructive",
   info: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+  neutral: "bg-muted text-muted-foreground",
 };
 
 export type StatusTone = keyof typeof tones;

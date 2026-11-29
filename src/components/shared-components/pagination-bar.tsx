@@ -30,6 +30,7 @@ export function PaginationBar({
   onPageSizeChange,
   pageSizeOptions = [5, 10, 25],
   noun = "trips",
+  summary,
 }: {
   total: number;
   page: number;
@@ -38,6 +39,7 @@ export function PaginationBar({
   onPageSizeChange: (s: number) => void;
   pageSizeOptions?: number[];
   noun?: string;
+  summary?: string;
 }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
@@ -46,7 +48,7 @@ export function PaginationBar({
   return (
     <div className="border-border bg-card flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3 text-[11px]">
       <p className="text-muted-foreground">
-        Showing {from}-{to} of {total.toLocaleString()} {noun}
+        {summary ?? `Showing ${from}-${to} of ${total.toLocaleString()} ${noun}`}
       </p>
 
       <div className="flex items-center gap-3">
