@@ -13,16 +13,19 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import { LogoutDialog } from "@/features/auth/components/logout-dialog";
+import { cn } from "@/lib/utils";
 
 export function UserCard({
   name,
   role,
   email = "biobele.owen@roelit.com",
+  compact = false,
   onLogout,
 }: {
   name: string;
   role: string;
   email?: string;
+  compact?: boolean;
   onLogout?: () => void;
 }) {
   const { resolvedTheme, setTheme } = useTheme();
@@ -41,22 +44,29 @@ export function UserCard({
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="bg-success/10 flex w-full items-center gap-3 rounded-2xl p-3 text-left outline-none"
+            className={cn(
+              "bg-success/10 flex w-full items-center rounded-2xl text-left outline-none",
+              compact ? "justify-center p-2" : "gap-3 p-3",
+            )}
           >
             <span className="bg-primary text-primary-foreground flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
               {initials}
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-xs font-semibold">{name}</span>
-              <span className="text-muted-foreground block truncate text-[11px]">{role}</span>
-            </span>
-            <EllipsisVertical className="text-muted-foreground size-4" />
+            {!compact && (
+              <>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-xs font-semibold">{name}</span>
+                  <span className="text-muted-foreground block truncate text-[11px]">{role}</span>
+                </span>
+                <EllipsisVertical className="text-muted-foreground size-4" />
+              </>
+            )}
           </button>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent
-          side="top"
-          align="start"
+          side={compact ? "right" : "top"}
+          align={compact ? "end" : "start"}
           sideOffset={8}
           className="w-60 rounded-2xl p-2"
         >

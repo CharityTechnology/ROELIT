@@ -3,26 +3,30 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, ChevronLeft, Settings } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { mainNav, settingsHref, type NavItem } from "@/config/nav";
 import { UserCard } from "./user-card";
 
-function NavLink({ item }: { item: NavItem }) {
+function NavLink({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
   const pathname = usePathname();
   const active = pathname.startsWith(item.href);
   const [open, setOpen] = useState(active);
   const Icon = item.icon;
 
   const base =
-    "flex h-11 w-full items-center gap-3 rounded-xl px-3 text-[13px] font-medium transition-colors";
+    "flex h-10 w-full items-center gap-3 rounded-xl px-3 text-[13px] font-medium transition-colors";
   const state = active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted";
 
-  if (!item.children) {
+  if (collapsed || !item.children) {
     return (
-      <Link href={item.href} className={cn(base, state)}>
+      <Link
+        href={item.href}
+        title={item.label}
+        className={cn(base, state, collapsed && "justify-center px-0")}
+      >
         <Icon className="size-[18px]" />
-        {item.label}
+        {!collapsed && item.label}
       </Link>
     );
   }
@@ -59,45 +63,61 @@ function NavLink({ item }: { item: NavItem }) {
 export function Sidebar({
   userName = "Biobele Owen",
   userRole = "Super Admin",
-  onCollapse,
+  collapsed = false,
+  onToggle,
 }: {
   userName?: string;
   userRole?: string;
-  onCollapse?: () => void;
+  collapsed?: boolean;
+  onToggle?: () => void;
 }) {
   return (
     <div className="bg-sidebar flex h-full flex-col rounded-3xl p-4">
-      <div className="flex items-center gap-3 px-1 pb-6">
-        <img src="images/Roelit-app-icon.svg" alt="Roelit" className="size-9" />
-        <div className="flex-1 leading-tight">
-          <p className="text-sm font-semibold">Roelit</p>
-          <p className="text-muted-foreground text-[11px]">Control Center</p>
-        </div>
-        <button
-          type="button"
-          onClick={onCollapse}
-          aria-label="Collapse sidebar"
-          className="border-border flex size-8 items-center justify-center rounded-lg border"
-        >
-          <ChevronLeft className="size-4" />
-        </button>
+      <div
+        className={cn(
+          "pb-6",
+          collapsed ? "flex flex-col items-center gap-3" : "flex items-center gap-3 px-1",
+        )}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/Roelit-app-icon.svg" alt="Roelit" className="size-9" />
+        {!collapsed && (
+          <div className="flex-1 leading-tight">
+            <p className="text-sm font-semibold">Roelit</p>
+            <p className="text-muted-foreground text-[11px]">Control Center</p>
+          </div>
+        )}
+        {onToggle && (
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="border-border flex size-8 items-center justify-center rounded-lg border"
+          >
+            {collapsed ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}
+          </button>
+        )}
       </div>
 
       <nav className="flex-1 space-y-1">
         {mainNav.map((item) => (
-          <NavLink key={item.href} item={item} />
+          <NavLink key={item.href} item={item} collapsed={collapsed} />
         ))}
       </nav>
 
       <div className="space-y-3">
         <Link
           href={settingsHref}
-          className="flex h-11 items-center gap-3 rounded-xl px-3 text-[13px] font-medium"
+          title="Settings"
+          className={cn(
+            "flex h-10 items-center gap-3 rounded-xl px-3 text-[13px] font-medium",
+            collapsed && "justify-center px-0",
+          )}
         >
           <Settings className="size-[18px]" />
-          Settings
+          {!collapsed && "Settings"}
         </Link>
-        <UserCard name={userName} role={userRole} />
+        <UserCard name={userName} role={userRole} compact={collapsed} />
       </div>
     </div>
   );
