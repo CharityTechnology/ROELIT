@@ -1,12 +1,12 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { MessageSquare, Phone } from "lucide-react";
+import { Link2, MessageSquare, Phone, Share2, ShieldCheck, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const tabs = ["Overview", "Timeline", "Payment", "Safety"] as const;
-type Tab = (typeof tabs)[number];
+export type Tab = (typeof tabs)[number];
 
 const stats = [
   { label: "Ride mode", value: "Instant Match" },
@@ -49,6 +49,12 @@ const split = [
   { label: "Paid with", value: "Cash" },
 ];
 
+const tripSafety = [
+  { icon: ShieldCheck, label: "Pickup PIN", value: "Verified · 9:58 AM" },
+  { icon: Share2, label: "Ride shared with", value: "Ada Okoro" },
+  { icon: Users, label: "Emergency contact", value: "Ada Okoro · Sister" },
+];
+
 function Row({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
   return (
     <div className="border-border flex items-center justify-between border-b py-2 last:border-0">
@@ -58,8 +64,22 @@ function Row({ label, value, bold }: { label: string; value: string; bold?: bool
   );
 }
 
-export function TripDetailPanel() {
-  const [tab, setTab] = React.useState<Tab>("Overview");
+export function TripDetailPanel({
+  initialTab = "Overview",
+  onEscalate,
+  onCallRider,
+  onCallDriver,
+  onChat,
+  onShareLocation,
+}: {
+  initialTab?: Tab;
+  onEscalate?: () => void;
+  onCallRider?: () => void;
+  onCallDriver?: () => void;
+  onChat?: () => void;
+  onShareLocation?: () => void;
+}) {
+  const [tab, setTab] = React.useState<Tab>(initialTab);
 
   return (
     <div className="bg-card rounded-2xl p-4 text-[11px] shadow-xl lg:max-h-[calc(100%-2rem)] lg:overflow-y-auto">
@@ -173,20 +193,70 @@ export function TripDetailPanel() {
       )}
 
       {tab === "Safety" && (
-        <div className="space-y-3">
-          <div className="bg-destructive/10 text-destructive rounded-lg p-3">
-            <p className="font-semibold">SOS pressed by rider · 10:16 AM</p>
-            <p>Route deviation of 3.8 km detected at 10:14 AM.</p>
-          </div>
-          <div className="bg-muted rounded-lg p-3">
-            <p className="font-semibold">Safety follow-up</p>
-            <p className="text-muted-foreground">
-              Safety called the rider at 10:17 AM and confirmed they are safe.
+        <div className="space-y-4">
+          <div className="bg-destructive/10 space-y-3 rounded-xl p-3">
+            <div className="flex items-center justify-between">
+              <p className="font-semibold">SOS alert</p>
+              <span className="text-destructive flex items-center gap-1 text-[10px] font-semibold">
+                <span className="bg-destructive size-1.5 rounded-full" /> SOS live
+              </span>
+            </div>
+            <p>Blessing pressed SOS at 10:16 AM near the Airport Road exit.</p>
+
+            <div className="bg-card flex items-center gap-2 rounded-lg p-2">
+              <span className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-full text-[9px] font-semibold">
+                BO
+              </span>
+              <div>
+                <p className="text-[10px] font-semibold">Handled by you</p>
+                <p className="text-muted-foreground text-[10px]">Biobele Owen · Super Admin</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { label: "Call rider", icon: Phone, onClick: onCallRider },
+                { label: "Call driver", icon: Phone, onClick: onCallDriver },
+                { label: "Chat with rider", icon: MessageSquare, onClick: onChat },
+                { label: "Share live location", icon: Link2, onClick: onShareLocation },
+              ].map((b) => (
+                <button
+                  key={b.label}
+                  type="button"
+                  onClick={b.onClick}
+                  className="bg-card flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[10px] font-medium"
+                >
+                  <b.icon className="size-3" />
+                  {b.label}
+                </button>
+              ))}
+            </div>
+
+            <Button
+              type="button"
+              onClick={onEscalate}
+              className="bg-destructive hover:bg-destructive/90 h-10 w-full rounded-full text-xs text-white"
+            >
+              Escalate to 112
+            </Button>
+            <p className="text-muted-foreground text-[10px]">
+              Calls Nigeria&apos;s emergency line and shares the trip&apos;s live location, car and
+              driver details.
             </p>
           </div>
-          <Link href="/safety" className="block text-center font-semibold underline">
-            Open in Safety
-          </Link>
+
+          <div className="bg-muted space-y-1 rounded-xl p-3">
+            <p className="mb-1 font-semibold">Trip safety</p>
+            {tripSafety.map((s) => (
+              <div key={s.label} className="flex items-center justify-between py-1.5">
+                <span className="text-muted-foreground flex items-center gap-2">
+                  <s.icon className="size-3.5" />
+                  {s.label}
+                </span>
+                <span className="font-medium">{s.value}</span>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>

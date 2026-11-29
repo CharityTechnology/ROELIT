@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,8 +9,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { StatusBadge } from "@/components/shared-components/status-badge";
-import { TripDetailPanel } from "./trip-detail-panel";
+import { StatusBadge, type StatusTone } from "@/components/shared-components/status-badge";
+import { TripDetailPanel, type Tab } from "./trip-detail-panel";
 
 const contactItems = ["Call rider", "Message rider", "Call driver", "Message driver"];
 const moreItems = ["Escalate trip", "Refund fare", "End trip", "Report an issue"];
@@ -44,37 +43,55 @@ function Menu({ label, items }: { label: string; items: string[] }) {
   );
 }
 
-export function TripDetail() {
-  const { id } = useParams<{ id: string }>();
-
+export function TripDetail({
+  title,
+  subtitle = "Here's everything happening on this trip right now.",
+  badge,
+  breadcrumb,
+  initialTab = "Overview",
+  showMore = true,
+  onResolve,
+  onEscalate,
+}: {
+  title: string;
+  subtitle?: string;
+  badge: { label: string; tone: StatusTone };
+  breadcrumb: { label: string; href: string; current: string };
+  initialTab?: Tab;
+  showMore?: boolean;
+  onResolve?: () => void;
+  onEscalate?: () => void;
+}) {
   return (
     <div className="space-y-4">
       <nav className="text-[10px]">
-        <Link href="/trips/all" className="font-semibold underline">
-          All trips
+        <Link href={breadcrumb.href} className="font-semibold underline">
+          {breadcrumb.label}
         </Link>
-        <span className="text-muted-foreground"> / {id}</span>
+        <span className="text-muted-foreground"> / {breadcrumb.current}</span>
       </nav>
 
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="flex items-center gap-3 text-2xl font-semibold tracking-tight">
-            Trip {id}
-            <StatusBadge tone="danger">Escalated</StatusBadge>
+          <h1 className="flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight">
+            {title}
+            <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
           </h1>
-          <p className="text-muted-foreground text-xs">
-            Here&apos;s everything happening on this trip right now.
-          </p>
+          <p className="text-muted-foreground text-xs">{subtitle}</p>
         </div>
         <div className="flex gap-2">
           <Menu label="Contact" items={contactItems} />
-          <Menu label="More" items={moreItems} />
+          {showMore && <Menu label="More" items={moreItems} />}
+          {onResolve && (
+            <Button type="button" onClick={onResolve} className="h-8 rounded-lg text-[11px]">
+              Resolve case
+            </Button>
+          )}
         </div>
       </div>
 
       <div className="relative lg:h-[600px]">
         <div className="bg-muted relative h-[300px] overflow-hidden rounded-2xl lg:absolute lg:inset-0 lg:h-full">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/live-map.png"
             alt="Trip route map"
@@ -135,8 +152,8 @@ export function TripDetail() {
           </span>
         </div>
 
-        <div className="mt-4 lg:absolute lg:top-4 lg:bottom-auto lg:left-4 lg:mt-0 lg:w-80">
-          <TripDetailPanel />
+        <div className="mt-4 lg:absolute lg:top-4 lg:left-4 lg:mt-0 lg:w-80">
+          <TripDetailPanel initialTab={initialTab} onEscalate={onEscalate} />
         </div>
 
         <div className="bg-card mt-4 grid grid-cols-2 gap-4 rounded-2xl p-4 text-[11px] shadow-xl lg:absolute lg:right-4 lg:bottom-4 lg:left-[22rem] lg:mt-0 lg:grid-cols-5">

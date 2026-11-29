@@ -33,7 +33,7 @@ export const mainNav: NavItem[] = [
     label: "Users",
     href: "/users",
     icon: Users,
-  
+
     children: [
       { label: "Riders", href: "/users/riders" },
       { label: "Drivers", href: "/users/drivers" },
@@ -41,7 +41,7 @@ export const mainNav: NavItem[] = [
   },
   { label: "Safety", href: "/safety", icon: ShieldCheck },
   { label: "Support", href: "/support", icon: Headphones },
-  { label: "Payments", href: "/payments", icon: Banknote },
+  { label: "Payments", href: "/payment", icon: Banknote },
   { label: "Communities", href: "/communities", icon: UserRound },
 ];
 

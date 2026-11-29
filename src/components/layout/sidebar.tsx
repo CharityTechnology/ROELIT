@@ -79,7 +79,6 @@ export function Sidebar({
           collapsed ? "flex flex-col items-center gap-3" : "flex items-center gap-3 px-1",
         )}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/Roelit-app-icon.svg" alt="Roelit" className="size-9" />
         {!collapsed && (
           <div className="flex-1 leading-tight">
